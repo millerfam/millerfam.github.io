@@ -39,11 +39,12 @@ form button{border:0;border-radius:26px;padding:0 22px;background:var(--warm);co
 .clr{display:block;margin:12px auto 0;border:0;background:none;color:var(--warm);font:inherit;font-size:15px;cursor:pointer}
 #toast{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 14px);transform:translate(-50%,-80px);background:#fff;color:#0e1828;padding:10px 18px;border-radius:20px;font-weight:600;font-size:15px;transition:transform .3s}#toast.on{transform:translate(-50%,0)}
 .uk{margin:22px 4px 8px;color:var(--warm);font-size:13px;font-weight:600;letter-spacing:.05em;text-transform:uppercase}.uc{display:flex;flex-wrap:wrap;gap:8px}.uc button{background:var(--card);border:1px solid var(--line);color:#fff;border-radius:14px;padding:8px 12px;font:inherit;font-size:15px;text-align:left;line-height:1.2}.uc button small{display:block;font-size:12px;color:var(--dim)}.uc button small b{color:#ffd35c;font-weight:600}.uc button.on{border-color:#3ee07a;background:#3ee07a22}.uc button.on::before{content:"\2713  ";color:#3ee07a}.ud button{border-color:#ffd35c66}
+.wl{margin-left:auto;flex-shrink:0;white-space:nowrap;display:flex;flex-direction:column;align-items:flex-end;text-decoration:none;color:#fff;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:8px 12px}.wl b{font-size:15px;font-weight:600}.wl small{font-size:11px;color:var(--dim)}
 </style>
 </head>
 <body>
 <main>
-<header><img src="icon-192.png" alt=""><div><h1>Family</h1><small>Shows up on the kitchen wall</small></div></header>
+<header><img src="icon-192.png" alt=""><div><h1>Family</h1><small>Shows up on the kitchen wall</small></div><a class="wl" id="wl" href="http://192.168.5.164:8090/" target="_blank" rel="noopener" hidden><b>Open the wall</b><small>Home Wi-Fi only</small></a></header>
 <div id="app" hidden>
 <div class="tabs" role="tablist"><button role="tab" data-tab="notes" aria-selected="true">Notes</button><button role="tab" data-tab="groc" aria-selected="false">Groceries<b id="gc" hidden></b></button></div>
 <section id="p-notes"><h2>Notes</h2><div class="card" id="list"><p class="empty">Loading…</p></div></section>
@@ -78,7 +79,7 @@ $('gus').onclick=async e=>{const b=e.target.closest('[data-u]');if(!b)return;con
 async function gload(){try{const L=await rpc('fam_groc_list',{});GL=L;ulist();const open=L.filter(g=>!g.done).length;$('gc').hidden=!open;$('gc').textContent=open;$('gclr').hidden=!L.some(g=>g.done);$('glist').innerHTML=L.length?L.map(g=>`<div class="g${g.done?' done':''}"><input type="checkbox" data-g="${esc(g.id)}" ${g.done?'checked':''} aria-label="Got ${esc(g.item)}"><p>${esc(g.item)}${g.who?`<small>${esc(g.who)}</small>`:''}</p><button data-x="${esc(g.id)}" aria-label="Remove ${esc(g.item)}">×</button></div>`).join(''):'<p class="empty">The list is empty</p>'}catch{$('glist').innerHTML='<p class="empty">Can\u2019t reach the list right now</p>'}}
 $('glist').onclick=async e=>{const c=e.target.closest('[data-g]'),x=e.target.closest('[data-x]');try{if(c){c.closest('.g').classList.toggle('done',c.checked);await rpc('fam_groc_set',{gid:c.dataset.g,d:c.checked})}else if(x){x.closest('.g').remove();await rpc('fam_groc_del',{gid:x.dataset.x})}else return}catch{toast('Couldn\u2019t update the list')}gload()};
 $('gclr').onclick=async()=>{try{await rpc('fam_groc_clear',{});toast('Cleared')}catch{toast('Couldn\u2019t clear')}gload()};
-if(FK){$('app').hidden=false;$('f').hidden=false;who();show(tab);load();gload();uload();setInterval(()=>{load();gload()},30000);document.addEventListener('visibilitychange',()=>{if(!document.hidden){load();gload()}})}else $('lock').hidden=false;
+if(FK){$('app').hidden=false;$('wl').hidden=false;$('f').hidden=false;who();show(tab);load();gload();uload();setInterval(()=>{load();gload()},30000);document.addEventListener('visibilitychange',()=>{if(!document.hidden){load();gload()}})}else $('lock').hidden=false;
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
 </script>
 </body>
